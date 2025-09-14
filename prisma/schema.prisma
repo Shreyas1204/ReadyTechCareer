@@ -1,0 +1,53 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+model Problem {
+  id          String   @id @default(cuid())
+  title       String   @unique
+  description String
+  difficulty  String
+  createdAt   DateTime @default(now())
+
+  // The starter code shown to the user in the editor
+  defaultCodePython String @db.Text
+  defaultCodeJava   String @db.Text
+  defaultCodeC      String @db.Text
+
+  // The harness code that will wrap the user's submission for execution
+  harnessPython     String @db.Text
+  harnessJava       String @db.Text
+  harnessC          String @db.Text
+
+  testCases   TestCase[]
+  submissions Submission[]
+}
+model TestCase {
+  id        String  @id @default(cuid())
+  input     String
+  output    String
+  problemId String
+  problem   Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+}
+
+model Submission {
+  id        String   @id @default(cuid())
+  userId    String
+  code      String
+  language  String
+  status    String
+  createdAt DateTime @default(now())
+  problemId String
+  problem   Problem  @relation(fields: [problemId], references: [id], onDelete: Cascade)
+}
